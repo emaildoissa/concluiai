@@ -60,21 +60,38 @@ app.use((err: Error, _req: express.Request, res: express.Response, _next: expres
 });
 
 function startJobs() {
+  let alertsRunning = false;
+  let scoreRunning = false;
+
   setInterval(async () => {
+    if (alertsRunning) {
+      console.warn('[jobs] alerts: execução anterior ainda em andamento — pulando ciclo');
+      return;
+    }
+    alertsRunning = true;
     try {
       const r = await checkCriticalOverdueTasks();
       if (r.alerted > 0) console.log(`[jobs] alertas enviados: ${r.alerted}`);
     } catch (e) {
       console.error('[jobs] alerts', e);
+    } finally {
+      alertsRunning = false;
     }
   }, config.jobs.alertCheckIntervalMs);
 
   setInterval(async () => {
+    if (scoreRunning) {
+      console.warn('[jobs] score: execução anterior ainda em andamento — pulando ciclo');
+      return;
+    }
+    scoreRunning = true;
     try {
       const r = await recalculateDailyScores();
       console.log(`[jobs] scores recalculados: ${r.unitsProcessed} unidades`);
     } catch (e) {
       console.error('[jobs] score', e);
+    } finally {
+      scoreRunning = false;
     }
   }, config.jobs.scoreRecalcIntervalMs);
 
