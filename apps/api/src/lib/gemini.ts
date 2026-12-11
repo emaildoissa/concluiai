@@ -53,9 +53,9 @@ function sleep(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
-// Cadeia de modelos para fallback em caso de sobrecarga temporária (503/429)
+// Cadeia de modelos ativos para fallback em caso de sobrecarga temporária (503/429)
 const FALLBACK_MODELS = Array.from(
-  new Set([config.geminiModel, 'gemini-2.5-flash', 'gemini-2.0-flash', 'gemini-1.5-flash'])
+  new Set([config.geminiModel, ...config.geminiFallbackModels])
 );
 
 export async function analyzeEvidenceImage(params: {
@@ -126,8 +126,8 @@ export async function analyzeEvidenceImage(params: {
           errMessage.includes('fetch failed');
 
         if (isTransient && attempt === 1) {
-          console.warn(`[gemini] Modelo ${modelName} temporariamente indisponível. Tentando novamente em 1s...`);
-          await sleep(1000);
+          console.warn(`[gemini] Modelo ${modelName} temporariamente indisponível. Tentando novamente em 1.5s...`);
+          await sleep(1500);
           continue;
         }
 

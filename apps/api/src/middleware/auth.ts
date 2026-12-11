@@ -40,7 +40,9 @@ export async function requireAuth(req: Request, res: Response, next: NextFunctio
     return next();
   }
 
-  const demo = req.header('x-demo-user');
+  // Header x-demo-user permitido apenas fora de produção (ou quando Supabase não está configurado)
+  const allowDemoHeader = process.env.NODE_ENV !== 'production' || !hasSupabaseConfig();
+  const demo = allowDemoHeader ? req.header('x-demo-user') : undefined;
   if (demo) {
     try {
       req.user = JSON.parse(demo) as AuthUser;

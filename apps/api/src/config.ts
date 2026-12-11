@@ -33,6 +33,10 @@ export const config = {
   supabaseServiceRoleKey: required('SUPABASE_SERVICE_ROLE_KEY'),
   geminiApiKey: required('GEMINI_API_KEY'),
   geminiModel: optional('GEMINI_MODEL', 'gemini-2.5-flash'),
+  geminiFallbackModels: optional('GEMINI_FALLBACK_MODELS', 'gemini-2.5-flash,gemini-2.5-flash-lite')
+    .split(',')
+    .map((m) => m.trim())
+    .filter(Boolean),
   apiKey: required('API_KEY'),
   evidenceBucket: 'evidences',
 
